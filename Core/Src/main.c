@@ -65,32 +65,27 @@ void USART_write(const char *msg)
   }
 }
 
-static volatile uint32_t elapsed_ms;
-
-void SysTick_Handler(void)
+int USART_read(void)
 {
-  elapsed_ms++;
+  if ((USART2->SR & USART_SR_RXNE) == 0)
+  {
+    return -1;
+  }
+
+  return (uint8_t)USART2->DR;
 }
 
-static void delay_init(void)
+static void display_received_char(int received_byte)
 {
-  SystemCoreClockUpdate();
-  if (SysTick_Config(SystemCoreClock / 1000U) != 0U)
+  if (received_byte < ' ' || received_byte > '~')
   {
-    USART_write("SysTick setup failed\r\n");
-    while (1)
-    {
-    }
+    return;
   }
-}
 
-static void delay_ms(uint32_t delay)
-{
-  uint32_t start = elapsed_ms;
+  char text[2] = {(char)received_byte, '\0'};
 
-  while ((uint32_t)(elapsed_ms - start) < delay)
-  {
-  }
+  API_draw_rectangle(10, 30, 4, 5, VGA_COL_BLUE, 1, 0, 0);
+  API_draw_text(10, 30, VGA_COL_WHITE, text, "3x5", 1, 0, 0);
 }
 
 int main(void)
@@ -98,7 +93,6 @@ int main(void)
 	SystemInit(); // System speed to 168MHz
 
 	USART_Init();
-	delay_init();
 	USART_write("UART ready\r\n");
 
 	UB_VGA_Screen_Init(); // Init VGA-Screen
@@ -110,7 +104,12 @@ int main(void)
   API_draw_text(10, 20, VGA_COL_WHITE, "0123456789!", "3x5", 1, 0, 0);
   while(1)
   {
-    USART_write("Hello World!\r\n");
-    delay_ms(1000U);
+    int received_byte = USART_read();
+    if (received_byte >= 0)
+    {
+      display_received_char(received_byte);
+    }
+
+    __WFI();
   }
 }
