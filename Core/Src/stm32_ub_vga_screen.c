@@ -366,6 +366,7 @@ void TIM2_IRQHandler(void)
   if((VGA.hsync_cnt>=VGA_VSYNC_BILD_START) && (VGA.hsync_cnt<=VGA_VSYNC_BILD_STOP)) {
     // DMA2 init
 	  DMA2_Stream5->CR=VGA.dma2_cr_reg;
+    DMA2_Stream5->NDTR=VGA_DISPLAY_X+1;
     // set address
     DMA2_Stream5->M0AR=VGA.start_adr;
     // Timer1 start
