@@ -24,9 +24,6 @@ void USART_Init(void)
 {
   GPIO_InitTypeDef GPIO_InitStructure;
   RCC_ClocksTypeDef RCC_Clocks;
-  uint32_t clock_divisor;
-  uint32_t mantissa;
-  uint32_t fraction;
 
   SystemCoreClockUpdate();
   RCC_GetClocksFreq(&RCC_Clocks);
@@ -34,30 +31,23 @@ void USART_Init(void)
   RCC_AHB1PeriphClockCmd(RCC_AHB1Periph_GPIOA, ENABLE);
   RCC_APB1PeriphClockCmd(RCC_APB1Periph_USART2, ENABLE);
 
-  GPIO_InitStructure.GPIO_Pin = GPIO_Pin_2;
+  GPIO_InitStructure.GPIO_Pin = GPIO_Pin_2|GPIO_Pin_3;
   GPIO_InitStructure.GPIO_Mode = GPIO_Mode_AF;
   GPIO_InitStructure.GPIO_Speed = GPIO_Speed_50MHz;
   GPIO_InitStructure.GPIO_OType = GPIO_OType_PP;
   GPIO_InitStructure.GPIO_PuPd = GPIO_PuPd_UP;
   GPIO_Init(GPIOA, &GPIO_InitStructure);
   GPIO_PinAFConfig(GPIOA, GPIO_PinSource2, GPIO_AF_USART2);
+  GPIO_PinAFConfig(GPIOA, GPIO_PinSource3, GPIO_AF_USART2);
 
   USART2->CR1 = 0;
   USART2->CR2 = 0;
   USART2->CR3 = 0;
 
-  clock_divisor = RCC_Clocks.PCLK1_Frequency / USART_BAUDRATE;
-  fraction = (RCC_Clocks.PCLK1_Frequency % USART_BAUDRATE) * 16U;
-  mantissa = clock_divisor;
-  fraction = (fraction + USART_BAUDRATE / 2U) / USART_BAUDRATE;
-  if (fraction >= 16U)
-  {
-    mantissa++;
-    fraction = 0;
-  }
-  USART2->BRR = (mantissa << 4) | fraction;
+  USART2->BRR = (RCC_Clocks.PCLK1_Frequency + USART_BAUDRATE / 2U) /
+                USART_BAUDRATE;
 
-  USART2->CR1 = USART_CR1_TE | USART_CR1_UE;
+  USART2->CR1 = USART_CR1_TE | USART_CR1_UE | USART_CR1_RE;
 }
 
 void USART_write(const char *msg)
@@ -109,7 +99,7 @@ int main(void)
 
 	USART_Init();
 	delay_init();
-	// USART_write("UART ready\r\n");
+	USART_write("UART ready\r\n");
 
 	UB_VGA_Screen_Init(); // Init VGA-Screen
 
@@ -121,6 +111,6 @@ int main(void)
   while(1)
   {
     USART_write("Hello World!\r\n");
-    // delay_ms(1000U);
+    delay_ms(1000U);
   }
 }
