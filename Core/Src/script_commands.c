@@ -43,6 +43,7 @@ int API_draw_text(int x_lup, int y_lup, int color, char *text, char *fontname,
     int font_width;
     int font_height;
     int char_count;
+    int is_font_3x5 = 0;
     const uint8_t *font;
 
     if (strcmp(fontname, "3x5") == 0)
@@ -51,6 +52,7 @@ int API_draw_text(int x_lup, int y_lup, int color, char *text, char *fontname,
         font_height = FONT_3X5_HEIGHT;
         char_count = FONT_3X5_CHAR_COUNT;
         font = &font_3x5[0][0];
+        is_font_3x5 = 1;
     }
     else if (strcmp(fontname, "6x8") == 0)
     {
@@ -99,6 +101,14 @@ int API_draw_text(int x_lup, int y_lup, int color, char *text, char *fontname,
             character_index = text[i] - 'a';
         else if (text[i] >= '0' && text[i] <= '9')
             character_index = 26 + (text[i] - '0');
+        else if (is_font_3x5 && text[i] == '!')
+            character_index = FONT_3X5_EXCLAMATION_INDEX;
+        else if (is_font_3x5 && text[i] == ',')
+            character_index = FONT_3X5_COMMA_INDEX;
+        else if (is_font_3x5 && text[i] == '.')
+            character_index = FONT_3X5_PERIOD_INDEX;
+        else if (is_font_3x5)
+            character_index = FONT_3X5_UNAVAILABLE_INDEX;
         else
             character_index = char_count - 1;
 
