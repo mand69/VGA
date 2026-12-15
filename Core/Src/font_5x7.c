@@ -1,4 +1,5 @@
 #include "font_5x7.h"
+#include "main.h"  
 
 const uint8_t font_5x7[FONT_5X7_CHAR_COUNT][FONT_5X7_HEIGHT] =
 {
